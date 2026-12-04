@@ -1,19 +1,24 @@
 <?php
 
-if (!isset($_GET["id"]) || empty($_GET["id"])) {
-    $http = "Location: ../vista/vista_carreras.php";
+require_once('../controlador/piloto_controlador.php');
+
+if (!isset($_GET["codigo"]) || empty($_GET["codigo"])) {
+    $http = "Location: ../vista/vista_equipos.php";
     header($http);
 } else {
-    $id = strip_tags(trim($_GET["id"]));
+    $codigo = strip_tags(strip_tags(trim($_GET["codigo"])));
 }
 
-$nombre = strip_tags(trim($_GET["nombre"])) ?? "";
-$barrio = strip_tags(trim($_GET["barrio"])) ?? "";
-$fecha = strip_tags(trim($_GET["fecha"])) ?? "";
+$piloto_principal = strip_tags(trim($_GET["piloto_principal"])) ?? "";
+$copiloto = strip_tags(trim($_GET["copiloto"])) ?? "";
+$lema = strip_tags(trim($_GET["lema"])) ?? "";
+
 $errores = strip_tags(trim($_GET["errores"])) ?? "";
-$errorNombre = strip_tags(trim($_GET["errorNombre"])) ?? "";
-$errorBarrio = strip_tags(trim($_GET["errorBarrio"])) ?? "";
-$errorFecha = strip_tags(trim($_GET["errorFecha"])) ?? "";
+$errorPiloto = strip_tags(trim($_GET["errorPiloto"])) ?? "";
+$errorCopiloto = strip_tags(trim($_GET["errorCopiloto"])) ?? "";
+$errorLema = strip_tags(trim($_GET["errorLema"])) ?? "";
+
+$pilotos = listarPilotos();
 
 ?>
 
@@ -23,7 +28,7 @@ $errorFecha = strip_tags(trim($_GET["errorFecha"])) ?? "";
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modificar Carrera</title>
+    <title>Modificar equipo</title>
     <style>
         .error {
             color: red;
@@ -34,28 +39,48 @@ $errorFecha = strip_tags(trim($_GET["errorFecha"])) ?? "";
 
 <body>
     <header>
-        <h1>Modificar carrera</h1>
+        <h1>Modificar equipo</h1>
     </header>
-
-    <form action="../controlador/carrera_controlador.php" method="post">
+    <table></table>
+    <form action="../controlador/equipo_controlador.php" method="post">
         <big class="error"><?= $errores ?></big>
         <p>
-            <label for="nombre">Nombre: </label>
-            <input type="text" id="nombre" name="nombre" maxlength="80" value="<?= $nombre ?>" required>
-            <span class="error"><?= $errorNombre ?></span>
+            <label for="piloto_principal">Piloto: </label>
+            <select name="piloto_principal" id="piloto_principal" required>
+                <?php
+                foreach ($pilotos as $piloto) {
+                    ?>
+                    <option selected=<?= $piloto['id'] === $pilotoId ?> name='piloto_principal' value="<?= $piloto['id'] ?>">
+                        <?= $piloto['nombre'] . $piloto['apellidos'] ?>
+                    </option>
+                    <?php
+                }
+                ?>
+            </select>
+            <span class="error"><?= $errorPiloto ?></span>
         </p>
         <p>
-            <label for="barrio">Barrio: </label>
-            <input type="text" id="barrio" name="barrio" maxlength="40" value="<?= $barrio ?>" required>
-            <span class="error"><?= $errorBarrio ?></span>
+            <label for="copiloto">Copiloto: </label>
+            <select name="copiloto" id="copiloto" required>
+                <?php
+                foreach ($pilotos as $piloto) {
+                    ?>
+                    <option selected=<?= $piloto['id'] === $pilotoId ?> id='copiloto' name='copiloto' value="<?= $piloto['id'] ?>">
+                        <?= $piloto['nombre'] . $piloto['apellidos'] ?>
+                    </option>
+                    <?php
+                }
+                ?>
+            </select>
+            <span class="error"><?= $errorCopiloto ?></span>
         </p>
         <p>
-            <label for="fecha">Fecha: </label>
-            <input type="date" id="fecha" name="fecha" value="<?= $fecha ?>">
-            <span class="error"><?= $errorFecha ?></span>
+            <label for="lema">Lema: </label>
+            <input type="text" id="lema" name="lema" value="<?= $lema ?>" required>
+            <span class="error"><?= $errorLema ?></span>
         </p>
-        <input type="hidden" id="id" name="id" value=<?= $id ?>>
         <input type="hidden" id="accion" name="accion" value="update">
+        <input type="hidden" id="codigo" name="codigo" value=<?= $codigo ?>>
         <button type="submit">Modificar</button>
     </form>
 </body>

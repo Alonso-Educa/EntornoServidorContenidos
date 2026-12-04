@@ -1,5 +1,7 @@
 <?php
 
+require_once '../config/conexion.php';
+
 if (isset($_POST["accion"])) {
     $accion = trim($_POST["accion"]);
     switch ($accion) {
@@ -47,18 +49,19 @@ function insertarEquipo()
 
     if ($piloto_principal === $copiloto) {
         $correcto = false;
-        $errorPilotos = "El piloto y copiloto son los mismos";
+        $errorPiloto = "El piloto y copiloto son los mismos";
+        $errorCopiloto = "El piloto y copiloto son los mismos";
     }
 
     if ($correcto) {
-        $conexion = @mysqli_connect("127.0.0.1", "vice_city", "carreras2027", "vice_city");
+        $conexion = conexionMysqli();
         if (!$conexion) {
             echo "Error: " . mysqli_connect_errno() . " " . mysqli_connect_error() . "</br>";
             exit;
         }
         $sql = "insert into equipos (piloto_principal,copiloto,lema) values (?,?,?)";
         $consulta = mysqli_prepare($conexion, $sql);
-        mysqli_stmt_bind_param($consulta, "iis", $piloto_principal, $copiloto, $lema);
+        mysqli_stmt_bind_param($consulta, "sss", $piloto_principal, $copiloto, $lema);
         if (!$consulta) {
             echo "Error: " . mysqli_connect_errno() . " " . mysqli_connect_error() . "</br>";
             exit;
@@ -78,14 +81,13 @@ function insertarEquipo()
         exit;
     } else {
         $http = "Location: ../vista/equipo_form_insertar.php?";
-        $http .= "piloto_principalId=" . urlencode($piloto_principal);
-        $http .= "&copilotoId=" . urlencode($copiloto);
+        $http .= "piloto_principal=" . urlencode($piloto_principal);
+        $http .= "&copiloto=" . urlencode($copiloto);
         $http .= "&lema=" . urlencode($lema);
         $http .= "&errores=" . urlencode("Existen errores con los campos");
         $http .= "&errorPiloto=" . urlencode($errorPiloto);
         $http .= "&errorCopiloto=" . urlencode($errorCopiloto);
         $http .= "&errorLema=" . urlencode($errorLema);
-        $http .= "&errorPilotos=" . urlencode($errorPilotos);
         header($http);
         exit;
     }
@@ -129,7 +131,7 @@ function modificarEquipo()
     }
 
     if ($correcto) {
-        $conexion = @mysqli_connect("127.0.0.1", "vice_city", "carreras2027", "vice_city");
+        $conexion = conexionMysqli();
         if (!$conexion) {
             echo "Error: " . mysqli_connect_errno() . " " . mysqli_connect_error() . "</br>";
             exit;
@@ -179,7 +181,7 @@ function eliminarEquipo()
         $codigo = strip_tags(trim($_POST["codigo"]));
     }
 
-    $conexion = @mysqli_connect("127.0.0.1", "vice_city", "carreras2027", "vice_city");
+    $conexion = conexionMysqli();
     if (!$conexion) {
         echo "Error: " . mysqli_connect_errno() . " " . mysqli_connect_error() . "</br>";
         exit;
@@ -209,7 +211,7 @@ function eliminarEquipo()
 
 function listarEquipos()
 {
-    $conexion = @mysqli_connect("127.0.0.1", "vice_city", "carreras2027", "vice_city");
+    $conexion = conexionMysqli();
     if (!$conexion) {
         echo "Error: " . mysqli_connect_errno() . " " . mysqli_connect_error() . "</br>";
         exit;
@@ -240,7 +242,7 @@ function listarEquipos()
 
 function listarEquipoId($codigo)
 {
-    $conexion = @mysqli_connect("127.0.0.1", "vice_city", "carreras2027", "vice_city");
+    $conexion = conexionMysqli();
     if (!$conexion) {
         echo "Error: " . mysqli_connect_errno() . " " . mysqli_connect_error() . "</br>";
         exit;

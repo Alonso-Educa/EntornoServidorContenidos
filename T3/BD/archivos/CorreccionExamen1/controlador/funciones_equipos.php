@@ -1,43 +1,74 @@
 <?php
 
-function nombre_clave($piloto_id, $copiloto_id)
+require_once '../config/conexion.php';
+
+function nombre_clave($piloto_cod, $copiloto_cod)
 {
-    $conexion = @mysqli_connect("127.0.0.1", "vice_city", "carreras2027", "vice_city");
+    $conexion = conexionMysqli();
     if (!$conexion) {
         echo "Error: " . mysqli_connect_errno() . " " . mysqli_connect_error() . "</br>";
         exit;
     }
-    $sql = "select p.nombre as nombre,p.apellidos as apellidos from equipos e join pilotos p on e.piloto_principal=p.codigo and e.copiloto=p.codigo where e.piloto_principal=? and p.copiloto=?";
-    $consulta = mysqli_prepare($conexion, $sql);
-    mysqli_stmt_bind_param($consulta, "ii", $piloto_id, $copiloto_id);
-    if (!$consulta) {
+    $sql = "select nombre, apellidos from pilotos where codigo=?";
+
+
+    // consulta 1: obtener los datos del piloto, se aprovecha la conexion y $sql
+    $consulta1 = mysqli_prepare($conexion, $sql);
+    mysqli_stmt_bind_param($consulta1, "s", $piloto_cod);
+    if (!$consulta1) {
         echo "Error: " . mysqli_connect_errno() . " " . mysqli_connect_error() . "</br>";
         exit;
     }
-    $correcto = mysqli_execute($consulta);
+    $correcto = mysqli_execute($consulta1);
     if (!$correcto) {
         echo "Error con la consulta.";
         exit;
     }
-    mysqli_stmt_bind_result($consulta, $nombre, $apellidos);
-    $resultado = mysqli_stmt_get_result($consulta);
-    $pilotos = [];
-    while ($piloto = mysqli_fetch_assoc($resultado)) {
-        array_push($pilotos, $nombre . $apellidos);
+    mysqli_stmt_bind_result($consulta1, $nombrePiloto, $apellidosPiloto);
+    $piloto = null;
+    if (mysqli_stmt_fetch($consulta1)) {
+        $piloto = array("nombre" => $nombrePiloto, "apellidos" => $apellidosPiloto);
     }
-    $piloto = $pilotos[0];
-    $copiloto = $pilotos[1];
-    $nombre = [];
+    mysqli_stmt_close($consulta1);
+
+
+    // consulta 2: se piden los datos del copiloto
+    $consulta2 = mysqli_prepare($conexion, $sql);
+    mysqli_stmt_bind_param($consulta2, "s", $copiloto_cod);
+    if (!$consulta2) {
+        echo "Error: " . mysqli_connect_errno() . " " . mysqli_connect_error() . "</br>";
+        exit;
+    }
+    $correcto = mysqli_execute($consulta2);
+    if (!$correcto) {
+        echo "Error con la consulta.";
+        exit;
+    }
+    mysqli_stmt_bind_result($consulta2, $nombreCopiloto, $apellidosCopiloto);
+    $copiloto = null;
+    if (mysqli_stmt_fetch($consulta2)) {
+        $copiloto = array("nombre" => $nombreCopiloto, "apellidos" => $apellidosCopiloto);
+    }
+    mysqli_stmt_close($consulta2);
+    mysqli_close($conexion);
+
+    if($piloto == null || $copiloto == null){
+        return;
+    }
+
+    $piloto = $piloto["nombre"].$piloto["apellidos"];
+    $copiloto = $copiloto["nombre"].$copiloto["apellidos"];
+    $nombreEnClave = [];
 
     for ($i = 0; $i < max(strlen($piloto), strlen($copiloto)); $i++) {
         if ($i < strlen($piloto)) {
-            array_push($nombre, strtoupper($piloto[$i]));
+            array_push($nombreEnClave, strtoupper($piloto[$i]));
         }
         if ($i < strlen($copiloto)) {
-            array_push($nombre, strtoupper($copiloto[$i]));
+            array_push($nombreEnClave, strtoupper($copiloto[$i]));
         }
     }
-    return implode("", $nombre);
+    return implode("", $nombreEnClave);
 }
 
 function matricula($lema)
@@ -103,16 +134,27 @@ function matricula($lema)
 }
 
 
-
-
 // no hay atributos de infracciones o premio en la tabla de equipos
 function nivel_busqueda($infracciones)
 {
+    $listaInfracciones = array(
+        "exceso de velocidad" => 1,
+        "saltarse un semáforo" => 1,
+        "conducción temeraria" => 2,
+        "huir de la policía" => 3
+    );
 
+    $estrellas = 0;
+    foreach ($infracciones as $infraccion) {
+        $estrellas += isset($listaInfracciones[$infraccion]) ?? 0;
+    }
+
+    return min($estrellas, 5);
 }
 
 function premio_neto($premio)
 {
-
+    return $premio > 5000 ? $premio * 0.8 : $premio;
 }
+
 ?>

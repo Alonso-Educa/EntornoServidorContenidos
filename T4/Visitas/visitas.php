@@ -96,7 +96,8 @@ if (!isset($_COOKIE['visitas'])) {
         <section>
             <footer id="footer">
                 Esta web utiliza cookies propias con fin didáctico, sin otro uso. Si continúa navegando se entiende que
-                se aceptan.
+                se aceptan. <a class="enlaceboton nada" href="politica.html" target="_blank">Política de cookies</a><a
+                    href="panaderia.php" class="dcha enlaceboton">Volver</a>
             </footer>
 </body>
 

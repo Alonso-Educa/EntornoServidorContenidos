@@ -2,14 +2,14 @@
 
 require_once('../controlador/piloto_controlador.php');
 
-$pilotoId = trim($_GET["pilotoId"]) ?? "";
-$copilotoId = trim($_GET["copilotoId"]) ?? "";
-$lema = trim($_GET["lema"]) ?? "";
+$piloto_principal = strip_tags(trim($_GET["piloto_principal"])) ?? "";
+$copiloto = strip_tags(trim($_GET["copiloto"])) ?? "";
+$lema = strip_tags(trim($_GET["lema"])) ?? "";
 
-$errores = trim($_GET["errores"]) ?? "";
-$errorPiloto = trim($_GET["errorPiloto"]) ?? "";
-$errorCopiloto = trim($_GET["errorCopiloto"]) ?? "";
-$errorLema = trim($_GET["errorLema"]) ?? "";
+$errores = strip_tags(trim($_GET["errores"])) ?? "";
+$errorPiloto = strip_tags(trim($_GET["errorPiloto"])) ?? "";
+$errorCopiloto = strip_tags(trim($_GET["errorCopiloto"])) ?? "";
+$errorLema = strip_tags(trim($_GET["errorLema"])) ?? "";
 
 $pilotos = listarPilotos();
 
@@ -43,8 +43,8 @@ $pilotos = listarPilotos();
                 <?php
                 foreach ($pilotos as $piloto) {
                     ?>
-                    <option selected=<?= $piloto['id'] === $pilotoId ?> id='piloto_principalId' name='piloto_principalId'
-                        value="<?= $piloto['id'] ?>">
+                    <option selected=<?= $piloto['codigo'] === $piloto_principal ?> id='piloto_principal'
+                        name='piloto_principal' value="<?= $piloto['codigo'] ?>">
                         <?= $piloto['nombre'] . $piloto['apellidos'] ?>
                     </option>
                     <?php
@@ -59,8 +59,8 @@ $pilotos = listarPilotos();
                 <?php
                 foreach ($pilotos as $piloto) {
                     ?>
-                    <option selected=<?= $piloto['id'] === $copilotoId ?> id='copilotoId' name='copilotoId'
-                        value="<?= $piloto['id'] ?>">
+                    <option selected=<?= $piloto['codigo'] === $copiloto ?> id='copiloto' 
+                        name='copiloto' value="<?= $piloto['codigo'] ?>">
                         <?= $piloto['nombre'] . $piloto['apellidos'] ?>
                     </option>
                     <?php
@@ -74,7 +74,7 @@ $pilotos = listarPilotos();
             <input type="text" id="lema" name="lema" value="<?= $lema ?>" required>
             <span class="error"><?= $errorLema ?></span>
         </p>
-        <input type="hidden" id="accion" name="accion" value="insert">
+        <input type="hidden" id="accion" name="accion" value="create">
         <button type="submit">Insertar</button>
     </form>
 </body>

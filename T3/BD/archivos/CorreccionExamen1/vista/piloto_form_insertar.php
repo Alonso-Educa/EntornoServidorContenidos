@@ -1,12 +1,12 @@
 <?php
 
-$nombre = trim($_GET["nombre"]) ?? "";
-$apellidos = trim($_GET["apellidos"]) ?? "";
-$especialidad = trim($_GET["especialidad"]) ?? "";
-$errores = trim($_GET["errores"]) ?? "";
-$errorNombre = trim($_GET["errorNombre"]) ?? "";
-$errorApellidos = trim($_GET["errorApellidos"]) ?? "";
-$errorEspecialidad = trim($_GET["errorEspecialidad"]) ?? "";
+$nombre = strip_tags(trim($_GET["nombre"])) ?? "";
+$apellidos = strip_tags(trim($_GET["apellidos"])) ?? "";
+$especialidad = strip_tags(trim($_GET["especialidad"])) ?? "";
+$errores = strip_tags(trim($_GET["errores"])) ?? "";
+$errorNombre = strip_tags(trim($_GET["errorNombre"])) ?? "";
+$errorApellidos = strip_tags(trim($_GET["errorApellidos"])) ?? "";
+$errorEspecialidad = strip_tags(trim($_GET["errorEspecialidad"])) ?? "";
 
 $especialidades = ["velocidad", "derrape", "mecánica"];
 
@@ -59,7 +59,7 @@ $especialidades = ["velocidad", "derrape", "mecánica"];
             </select>
             <span class="error"><?= $errorEspecialidad ?></span>
         </p>
-        <input type="hidden" id="accion" name="accion" value="insert">
+        <input type="hidden" id="accion" name="accion" value="create">
         <button type="submit">Insertar</button>
     </form>
 </body>

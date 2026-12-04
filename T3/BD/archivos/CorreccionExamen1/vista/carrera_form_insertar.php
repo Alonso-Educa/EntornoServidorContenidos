@@ -1,12 +1,12 @@
 <?php
 
-$nombre = trim($_GET["nombre"]) ?? "";
-$barrio = trim($_GET["barrio"]) ?? "";
-$fecha = trim($_GET["fecha"]) ?? "";
-$errores = trim($_GET["errores"]) ?? "";
-$errorNombre = trim($_GET["errorNombre"]) ?? "";
-$errorBarrio = trim($_GET["errorBarrio"]) ?? "";
-$errorFecha = trim($_GET["errorFecha"]) ?? "";
+$nombre = strip_tags(trim($_GET["nombre"])) ?? "";
+$barrio = strip_tags(trim($_GET["barrio"])) ?? "";
+$fecha = strip_tags(trim($_GET["fecha"])) ?? "";
+$errores = strip_tags(trim($_GET["errores"])) ?? "";
+$errorNombre = strip_tags(trim($_GET["errorNombre"])) ?? "";
+$errorBarrio = strip_tags(trim($_GET["errorBarrio"])) ?? "";
+$errorFecha = strip_tags(trim($_GET["errorFecha"])) ?? "";
 
 ?>
 
@@ -16,7 +16,7 @@ $errorFecha = trim($_GET["errorFecha"]) ?? "";
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Insertar carrera</title>
     <style>
         .error {
             color: red;
@@ -27,7 +27,7 @@ $errorFecha = trim($_GET["errorFecha"]) ?? "";
 
 <body>
     <header>
-        <h1>Añadir carrera</h1>
+        <h1>Insertar carrera</h1>
     </header>
     <table></table>
     <form action="../controlador/carrera_controlador.php" method="post">
@@ -47,7 +47,7 @@ $errorFecha = trim($_GET["errorFecha"]) ?? "";
             <input type="date" id="fecha" name="fecha" value="<?= $fecha ?>">
             <span class="error"><?= $errorFecha ?></span>
         </p>
-        <input type="hidden" id="accion" name="accion" value="insert">
+        <input type="hidden" id="accion" name="accion" value="create">
         <button type="submit">Insertar</button>
     </form>
 </body>

@@ -75,3 +75,23 @@ INSERT INTO carreras (id, nombre, barrio, fecha) VALUES
   (7, 'Nocturna de Vice Point', 'Vice Point', '2027-08-14'),
   (8, 'Gran Carrera de Starfish', 'Starfish Island', '2027-09-25'),
   (9, 'Reto de Downtown', 'Downtown', '2027-11-13');
+
+-- datos de prueba para el resto de tablas
+INSERT INTO pilotos (codigo, nombre, apellidos, especialidad) VALUES
+  ('TOM', 'Tommy', 'Vercetti', 'velocidad'),
+  ('LAN', 'Lance', 'Vance', 'derrape'),
+  ('KEN', 'Ken', 'Rosenberg', 'mecánica'),
+  ('SON', 'Sonny', 'Forelli', 'velocidad'),
+  ('RIC', 'Ricardo', 'Díaz', 'derrape'),
+  ('MER', 'Mercedes', 'Cortez', 'mecánica'),
+  ('CAN', 'Candy', 'Suxxx', 'velocidad'),
+  ('PHL', 'Phil', 'Cassidy', 'mecánica'),
+  ('UMB', 'Umberto', 'Robina', 'derrape'),
+  ('AVE', 'Avery', 'Carrington', 'velocidad');
+
+INSERT INTO equipos (codigo, piloto_principal, copiloto, lema) VALUES
+  ('VERCETTI', 'TOM', 'KEN', 'Del puerto a la cima, sin frenos'),
+  ('NEON', 'LAN', 'CAN', 'Si no derrapas, no corres'),
+  ('FORELLI', 'SON', 'UMB', 'La familia siempre llega primero'),
+  ('DIAZ', 'RIC', 'MER', 'Velocidad con estilo'),
+  ('CARRINGTON', 'AVE', 'PHL', 'El dinero también acelera');

@@ -52,9 +52,8 @@ $equipos = listarEquipos();
             <td>
                 <form action="equipo_form_modificar.php" method="get">
                     <input type="hidden" id="codigo" name="codigo" value=<?= $equipo["codigo"] ?>>
-                    <input type="hidden" id="piloto_principalId" name="piloto_principalId"
-                        value=<?= $equipo["piloto_principal"] ?>>
-                    <input type="hidden" id="copilotoId" name="copilotoId" value=<?= $equipo["copiloto"] ?>>
+                    <input type="hidden" id="piloto_principal" name="piloto_principal" value=<?= $equipo["piloto_principal"] ?>>
+                    <input type="hidden" id="copiloto" name="copiloto" value=<?= $equipo["copiloto"] ?>>
                     <input type="hidden" id="lema" name="lema" value=<?= $equipo["lema"] ?>>
                     <button type="submit">Modificar</button>
                 </form>

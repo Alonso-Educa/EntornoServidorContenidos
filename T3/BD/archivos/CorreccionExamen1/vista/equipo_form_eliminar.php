@@ -1,11 +1,15 @@
 <?php
 
+require_once '../controlador/equipo_controlador.php';
+
 if (!isset($_GET["codigo"]) || empty($_GET["codigo"])) {
     $http = "Location: ../vista/vista_carreras.php";
     header($http);
 } else {
     $codigo = strip_tags(trim($_GET["codigo"]));
 }
+
+$equipo = listarEquipoId($codigo);
 
 ?>
 
@@ -28,6 +32,24 @@ if (!isset($_GET["codigo"]) || empty($_GET["codigo"])) {
     <header>
         <h1>Eliminar equipo</h1>
     </header>
+
+    <h3>Datos del equipo</h3>
+    <table border="1">
+        <tr>
+            <th>Piloto</th>
+            <th>Copiloto</th>
+            <th>Lema</th>
+        </tr>
+        <tr>
+            <?php
+
+            echo "<td>".$equipo['piloto']."</td>";
+            echo "<td>".$equipo['copiloto']."</td>";
+            echo "<td>".$equipo['lema']."</td>";
+
+            ?>
+        </tr>
+    </table>
 
     <p>¿Desea eliminar la carrera?</p>
 

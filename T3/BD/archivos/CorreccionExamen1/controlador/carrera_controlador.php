@@ -27,7 +27,7 @@ function listarCarreras()
 {
     $conexion = conexionPDO();
 
-    $sql = "select * from carreras group by nombre,fecha";
+    $sql = "select * from carreras order by nombre,fecha";
     $consulta = $conexion->prepare($sql);
     $consulta->setFetchMode(PDO::FETCH_ASSOC);
     $correcto = $consulta->execute();
@@ -37,46 +37,42 @@ function listarCarreras()
     }
 
     $carreras = $consulta->fetchAll();
-    while (mysqli_stmt_fetch($consulta)) {
-        array_push($carreras, array("id" => $id, "nombre" => $nombre, "barrio" => $barrio, "fecha" => $fecha));
-    }
 
-    mysqli_stmt_close($consulta);
-    mysqli_close($conexion);
+    unset($consulta);
+    $conexion = null;
 
     return $carreras;
 }
 
 function listarCarreraId($id)
 {
-    $conexion = @mysqli_connect("127.0.0.1", "vice_city", "carreras2027", "vice_city");
-    if (!$conexion) {
-        echo "Error: " . mysqli_connect_errno() . " " . mysqli_connect_error() . "</br>";
-        exit;
-    }
-    $sql = "select id,nombre,barrio,fecha from carreras where id=?";
-    $consulta = mysqli_prepare($conexion, $sql);
-    mysqli_stmt_bind_param($consulta, "i", $id);
+    $conexion = conexionPDO();
+
+    $sql = "select id,nombre,barrio,fecha from carreras where id=:id";
+    $consulta = $conexion->prepare($sql);
+    $consulta->bindParam(":id", $id, PDO::PARAM_INT);
     if (!$consulta) {
-        echo "Error: " . mysqli_connect_errno() . " " . mysqli_connect_error() . "</br>";
+        echo "Error con la consulta.";
         exit;
     }
-    $correcto = mysqli_execute($consulta);
+
+    $correcto = $consulta->execute();
     if (!$correcto) {
         echo "Error con la consulta.";
         exit;
     }
-    mysqli_stmt_bind_result($consulta, $id, $nombre, $barrio, $fecha);
 
-    $carreras = [];
-    if (mysqli_stmt_fetch($consulta)) {
-        array_push($carreras, array("id" => $id, "nombre" => $nombre, "barrio" => $barrio, "fecha" => $fecha));
+    $carreras = $consulta->fetchAll();
+    $carrera = null;
+
+    foreach ($carreras as $valor) {
+        $carrera = $valor;
     }
 
-    mysqli_stmt_close($consulta);
-    mysqli_close($conexion);
+    unset($consulta);
+    $conexion = null;
 
-    return $carreras;
+    return $carrera;
 }
 
 // insertar datos
@@ -120,26 +116,25 @@ function insertarCarrera()
     }
 
     if ($correcto) {
-        $conexion = @mysqli_connect("127.0.0.1", "vice_city", "carreras2027", "vice_city");
-        if (!$conexion) {
-            echo "Error: " . mysqli_connect_errno() . " " . mysqli_connect_error() . "</br>";
-            exit;
-        }
-        $sql = "insert into carreras (nombre,barrio,fecha) values (?,?,?)";
-        $consulta = mysqli_prepare($conexion, $sql);
-        mysqli_stmt_bind_param($consulta, "sss", $nombre, $barrio, $fecha);
+        $conexion = conexionPDO();
+
+        $sql = "insert into carreras (nombre,barrio,fecha) values (:nombre,:barrio,:fecha)";
+        $consulta = $conexion->prepare($sql);
+        $consulta->bindParam(":nombre", $nombre, PDO::PARAM_STR);
+        $consulta->bindParam(":barrio", $barrio, PDO::PARAM_STR);
+        $consulta->bindParam(":fecha", $fecha, PDO::PARAM_STR);
         if (!$consulta) {
-            echo "Error: " . mysqli_connect_errno() . " " . mysqli_connect_error() . "</br>";
+            echo "Error con la consulta.";
             exit;
         }
-        $correcto = mysqli_execute($consulta);
+        $correcto = $consulta->execute();
         if (!$correcto) {
             echo "Error con la consulta.";
             exit;
         }
 
-        mysqli_stmt_close($consulta);
-        mysqli_close($conexion);
+        unset($consulta);
+        $conexion = null;
 
         // si todo va bien vuelve al listado
         $http = "Location: ../vista/vista_carreras.php";
@@ -206,33 +201,35 @@ function modificarCarrera()
     }
 
     if ($correcto) {
-        $conexion = @mysqli_connect("127.0.0.1", "vice_city", "carreras2027", "vice_city");
-        if (!$conexion) {
-            echo "Error: " . mysqli_connect_errno() . " " . mysqli_connect_error() . "</br>";
-            exit;
-        }
-        $sql = "update carreras set nombre=?,barrio=?,fecha=? where id=?";
-        $consulta = mysqli_prepare($conexion, $sql);
-        mysqli_stmt_bind_param($consulta, "sssi", $nombre, $barrio, $fecha, $id);
+        $conexion = conexionPDO();
+
+        $sql = "update carreras set nombre=:nombre, barrio=:barrio, fecha=:fecha where id=:id";
+        $consulta = $conexion->prepare($sql);
+
+        $consulta->bindParam(":nombre", $nombre, PDO::PARAM_STR);
+        $consulta->bindParam(":barrio", $barrio, PDO::PARAM_STR);
+        $consulta->bindParam(":fecha", $fecha, PDO::PARAM_STR);
+        $consulta->bindParam(":id", $id, PDO::PARAM_INT);
         if (!$consulta) {
-            echo "Error: " . mysqli_connect_errno() . " " . mysqli_connect_error() . "</br>";
+            echo "Error con la consulta.";
             exit;
         }
-        $correcto = mysqli_execute($consulta);
+
+        $correcto = $consulta->execute();
         if (!$correcto) {
             echo "Error con la consulta.";
             exit;
         }
 
-        mysqli_stmt_close($consulta);
-        mysqli_close($conexion);
+        unset($consulta);
+        $conexion = null;
 
         // si todo va bien vuelve al listado
         $http = "Location: ../vista/vista_carreras.php";
         header($http);
         exit;
     } else {
-        $http = "Location: ../vista/carrera_form_insertar.php?";
+        $http = "Location: ../vista/carrera_form_modificar.php?";
         $http .= "&id=" . urlencode($id);
         $http .= "&nombre=" . urlencode($nombre);
         $http .= "&barrio=" . urlencode($barrio);
@@ -260,7 +257,16 @@ function eliminarCarrera()
         $conexion = conexionPDO();
         $consulta = $conexion->prepare("delete from carreras where id = :id");
         $consulta->bindParam(':id', $id, PDO::PARAM_INT);
-        $consulta->execute();
+        if (!$consulta) {
+            echo "Error con la consulta.";
+            exit;
+        }
+
+        $correcto = $consulta->execute();
+        if (!$correcto) {
+            echo "Error con la consulta.";
+            exit;
+        }
 
         $conexion = null;
         unset($consulta);
@@ -289,15 +295,22 @@ function existeCarreraFecha($fecha, $id = 0)
         echo "Error con la consulta.";
         exit;
     }
-    mysqli_stmt_bind_result($consulta, $fecha_encontrada);
-    $resultado = mysqli_stmt_get_result($consulta);
+
+    $correcto = $consulta->execute();
+    if (!$correcto) {
+        echo "Error con la consulta.";
+        exit;
+    }
+
+    $carreras = $consulta->fetchAll();
+
     $bool = false;
-    if (mysqli_fetch_assoc($resultado)) {
+    foreach ($carreras as $carrera) {
         $bool = true;
     }
 
-    mysqli_stmt_close($consulta);
-    mysqli_close($conexion);
+    unset($consulta);
+    $conexion = null;
 
     return $bool;
 }
